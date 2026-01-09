@@ -1,0 +1,183 @@
+.\" carbon2cocoa - Carbon to Cocoa XIB/NIB Converter
+.\" Manual page
+.TH CARBON2COCOA 1 "January 2026" "carbon2cocoa 1.1.0" "User Commands"
+.SH NAME
+carbon2cocoa \- convert Carbon HIToolbox XIB/NIB files to modern Cocoa format
+.SH SYNOPSIS
+.B carbon2cocoa
+.RI [ options ]
+.I input
+.RI [ output ]
+.SH DESCRIPTION
+.B carbon2cocoa
+converts legacy Apple Carbon HIToolbox Interface Builder files to modern
+Cocoa (AppKit) format that can be opened and edited in current versions
+of Xcode.
+.PP
+The tool supports two input formats:
+.TP
+.B Carbon XIB
+Modern Carbon XIB files created with Interface Builder 3.x, identified by
+the document type
+.IR com.apple.InterfaceBuilder3.Carbon.XIB .
+These files contain UI definitions using IBHI* classes (IBHIWindowTemplate,
+IBHIButton, etc.) with base64-encoded strings.
+.TP
+.B Carbon NIB
+Legacy Carbon NIB packages created with earlier versions of Interface
+Builder. These are directories (bundles) containing
+.IR objects.xib ,
+.IR classes.nib ,
+and
+.IR info.nib .
+The UI definitions use IBCarbon* classes (IBCarbonWindow, IBCarbonButton,
+etc.) with plain text strings.
+.PP
+The output is a Cocoa XIB file using NSWindow, NSButton, NSTextField, and
+other AppKit classes that modern Xcode can open and edit.
+.SH OPTIONS
+.TP
+.BR \-h ", " \-\-help
+Display usage information and exit.
+.TP
+.BR \-v ", " \-\-version
+Display version information and exit.
+.SH ARGUMENTS
+.TP
+.I input
+Input Carbon XIB file or NIB package (directory). The tool automatically
+detects whether the input is a standalone XIB file or a NIB package
+directory.
+.TP
+.I output
+Output Cocoa XIB file. If not specified, defaults to
+.IR input_basename _cocoa.xib.
+.SH "INPUT DETECTION"
+The tool automatically detects the input format:
+.TP
+\(bu
+If the input path is a directory, it is treated as a NIB package and
+.I objects.xib
+is read from inside the directory.
+.TP
+\(bu
+If the input contains
+.IR com.apple.InterfaceBuilder3.Carbon.XIB ,
+it is parsed as a modern Carbon XIB file.
+.TP
+\(bu
+If the input contains
+.I IBCarbonFramework
+or
+.IR IBCarbonWindow ,
+it is parsed as a legacy Carbon NIB file.
+.SH "CONVERSION MAPPING"
+The following Carbon elements are converted to their Cocoa equivalents:
+.PP
+.TS
+l l .
+Carbon Element	Cocoa Element
+_
+IBHIWindowTemplate / IBCarbonWindow	NSWindow
+IBHIRootControl / IBCarbonRootControl	NSView (content view)
+IBHIButton / IBCarbonButton	NSButton (push style)
+IBHICheckBox / IBCarbonCheckBox	NSButton (checkbox style)
+IBHIStaticText / IBCarbonStaticText	NSTextField (label)
+IBHIEditText / IBCarbonEditText	NSTextField (editable)
+IBHISlider / IBCarbonSlider	NSSlider
+IBHISeparator / IBCarbonSeparator	NSBox (separator)
+IBHIPopUpMenu / IBCarbonPopupButton	NSPopUpButton
+IBHIMenu / IBCarbonMenu	NSMenu
+IBHIMenuItem / IBCarbonMenuItem	NSMenuItem
+.TE
+.SH LIMITATIONS
+.TP
+\(bu
+.B Action bindings are not converted.
+Carbon uses HICommands for event handling, which has no direct Cocoa
+equivalent. You must manually reconnect actions in Xcode after conversion.
+.TP
+\(bu
+.B Custom views are not converted.
+Custom Carbon controls appear as empty containers in the output.
+.TP
+\(bu
+.B Cocoa Bindings cannot be inferred.
+Carbon event handlers do not map to Cocoa Bindings.
+.SH "POST-CONVERSION"
+After converting a Carbon XIB/NIB file:
+.TP
+1.
+Open the converted XIB in Xcode to verify the layout.
+.TP
+2.
+Reconnect actions using Interface Builder's connection inspector.
+.TP
+3.
+Update your application code to use Cocoa target-action or delegate
+patterns instead of Carbon Events.
+.SH EXAMPLES
+Convert a Carbon XIB file:
+.PP
+.RS
+.nf
+carbon2cocoa main.xib
+.fi
+.RE
+.PP
+Convert a Carbon NIB package:
+.PP
+.RS
+.nf
+carbon2cocoa main.nib
+.fi
+.RE
+.PP
+Specify output filename:
+.PP
+.RS
+.nf
+carbon2cocoa main.xib MainWindow.xib
+.fi
+.RE
+.SH "EXIT STATUS"
+.TP
+.B 0
+Successful conversion.
+.TP
+.B 1
+Error occurred (file not found, parse error, write error, etc.).
+.SH FILES
+.TP
+.I /usr/local/bin/carbon2cocoa
+Default installation location for the executable.
+.TP
+.I /usr/local/share/man/man1/carbon2cocoa.1
+Manual page.
+.SH "SEE ALSO"
+.BR ibtool (1),
+.BR xcodebuild (1)
+.PP
+Xcode Interface Builder documentation:
+.I https://developer.apple.com/xcode/interface-builder/
+.PP
+Carbon to Cocoa Transition Guide (archived):
+.I https://developer.apple.com/library/archive/documentation/Carbon/Conceptual/carbon_porting_guide/
+.SH HISTORY
+Carbon was Apple's procedural API for Mac OS, providing a migration path
+from classic Mac OS to Mac OS X. It was deprecated in Mac OS X 10.8
+(Mountain Lion) and removed from 64-bit applications.
+.PP
+Interface Builder originally supported both Carbon (HIToolbox) and Cocoa
+(AppKit) interface definitions. Support for creating new Carbon interfaces
+was removed in Xcode 4.
+.PP
+This tool enables developers to recover and modernize Carbon UI definitions
+from legacy projects.
+.SH BUGS
+Report bugs to the project repository.
+.SH AUTHORS
+Written by Pascal Harris, for the preservation and 
+modernization of legacy Mac applications.
+.SH COPYRIGHT
+Copyright \(co 2026 45RPM Software. Licensed under the MIT License.
